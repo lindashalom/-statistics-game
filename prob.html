@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מבצע הסתברות – פיצוח הכספת</title>
+<style>
+:root{--bg:#101827;--panel:#19263a;--panel2:#22334d;--gold:#f5c451;--mint:#5ee0b5;--red:#ff7c83;--text:#f4f7fb;--muted:#b9c6d8}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 15% 10%,#293c5a 0,#101827 45%,#090f19 100%);color:var(--text);font-family:Arial,"Noto Sans Hebrew",sans-serif;min-height:100vh}
+.wrap{max-width:920px;margin:auto;padding:22px 16px 50px}
+header{text-align:center;padding:20px 10px 14px}
+.eyebrow{color:var(--gold);font-weight:bold;letter-spacing:1px}
+h1{font-size:clamp(2rem,5vw,3.1rem);margin:10px 0 8px}
+.subtitle{color:var(--muted);font-size:1.08rem;line-height:1.6}
+.badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.badge{border:1px solid #526783;border-radius:30px;padding:7px 12px;color:#dce7f5;background:#162338}
+.progressbox{background:#26364d;border-radius:20px;height:11px;overflow:hidden;margin:14px auto 22px;max-width:650px}
+.progress{height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--gold));transition:width .35s}
+.card{background:linear-gradient(145deg,rgba(34,51,77,.97),rgba(22,34,53,.98));border:1px solid #405573;border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 18px 45px #0005;margin:16px 0}
+.roomtop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.roomtag{color:var(--gold);font-weight:bold}
+.score{color:var(--mint);font-weight:bold}
+h2{margin:10px 0 12px;font-size:1.6rem}
+p{line-height:1.7}
+.story{color:var(--muted)}
+.problem{font-size:1.18rem;line-height:1.8;margin:18px 0}
+.math{direction:ltr;unicode-bidi:isolate;display:inline-block;font-weight:bold;color:#fff;background:#101c2c;padding:2px 7px;border-radius:6px}
+input[type=text],#answer{width:100%;max-width:100%;background:#0e1928;border:2px solid #607895;border-radius:12px;padding:12px;color:white;font-size:1.08rem;direction:ltr;text-align:left;outline:none}
+#answer{display:block;min-height:72px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical;font-family:monospace}
+input:focus,#answer:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f5c45122}
+.keypad{direction:ltr;display:grid;grid-template-columns:repeat(4,minmax(55px,1fr));gap:9px;max-width:360px;margin:14px auto;padding:14px;background:#0b1421;border:1px solid #526783;border-radius:18px;box-shadow:inset 0 2px 8px #0008}.keypad button{min-height:58px;padding:12px 8px;background:linear-gradient(#435b79,#2b3e58);color:white;border:1px solid #7188a5;border-radius:12px;font-size:1.35rem;box-shadow:0 3px 0 #17263a;touch-action:manipulation}.keypad button.operator{background:linear-gradient(#e0a936,#b77c1d);color:#172033;border-color:#f5c451}.keypad button.utility{background:linear-gradient(#754858,#50303e);color:white}.keypad button.equals{background:linear-gradient(#5ee0b5,#2eaa83);color:#10251f}.keypad button:active{transform:translateY(2px);box-shadow:0 1px 0 #17263a;filter:brightness(1.15)}.calcbox input,.calcbox .calcresult{font-family:monospace;font-size:1.2rem}.calcresult{min-height:1.6em}
+.calcbox{margin:16px 0;padding:14px;background:#14263a;border:1px solid #526783;border-radius:14px}.calcbox label{display:block;margin-bottom:8px;font-weight:bold}.calcrow{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.calcrow input{flex:1;min-width:180px}.calcresult{margin-top:9px;color:var(--mint);font-weight:bold;line-height:1.6}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button{border:0;border-radius:12px;padding:12px 19px;font-size:1rem;font-weight:bold;cursor:pointer;transition:.15s}
+button:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.primary{background:var(--gold);color:#172033}
+.secondary{background:#354b68;color:white;border:1px solid #68809e}
+.success{background:var(--mint);color:#10251f}
+.feedback{margin-top:16px;padding:14px;border-radius:12px;line-height:1.7;display:none}
+.feedback.good{display:block;background:#123d37;border:1px solid #318d77}
+.feedback.bad{display:block;background:#4b252d;border:1px solid #a84b5a}
+.hint{display:none;background:#142c42;border-right:4px solid var(--gold);padding:13px 15px;border-radius:10px;margin-top:14px;line-height:1.7;color:#e6edf7}
+.hidden{display:none!important}
+.vault{text-align:center}
+.vaulticon{font-size:4rem;margin:8px}
+.codeinput{font-size:1.8rem!important;letter-spacing:10px;max-width:230px!important}
+
+.cookie-scene{margin:18px auto 22px;max-width:430px;text-align:center;}
+.cookie-box{position:relative;width:min(100%,370px);height:205px;margin:0 auto 8px;perspective:700px;}
+.cookie-base{position:absolute;bottom:8px;left:5%;width:90%;height:112px;border:5px solid #a95c31;border-radius:16px 16px 22px 22px;background:repeating-linear-gradient(135deg,#d99551 0 14px,#c67b3c 14px 28px);box-shadow:0 12px 20px #0005;display:flex;align-items:center;justify-content:center;gap:12px;}
+.cookie{width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 30% 28%,#f8d99a,#c9823d 78%);border:3px solid #9c572b;box-shadow:inset -5px -5px 0 #a96431;position:relative;}
+.cookie:before{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:#593323;top:15px;left:15px;box-shadow:19px 10px #593323,5px 28px #593323;}
+.cookie.choco{background:radial-gradient(circle at 30% 28%,#efc28a,#a85a2c 78%);}
+.cookie.choco:before{background:#40251e;box-shadow:19px 10px #40251e,5px 28px #40251e;}
+.cookie-lid{position:absolute;z-index:2;bottom:112px;left:4%;width:92%;height:70px;border:5px solid #a95c31;border-radius:18px 18px 10px 10px;background:linear-gradient(145deg,#f4c879,#cf8745);transform-origin:8% 100%;box-shadow:0 8px 14px #0005;display:grid;place-items:center;color:#63351f;font-weight:bold;font-size:1.25rem;transition:transform 1s ease;}
+.cookie-lid:after{content:"✦  חגיגת עוגיות  ✦";border:2px dashed #96552e;border-radius:10px;padding:7px 18px;}
+.cookie-scene.open .cookie-lid{transform:rotate(-28deg) translate(-8px,-28px);}
+.cookie-scene.open .cookie-base{animation:cookie-pop .65s ease-out;}
+@keyframes cookie-pop{0%{transform:scale(.92)}55%{transform:scale(1.07)}100%{transform:scale(1)}}
+.confetti{position:absolute;z-index:4;top:18px;left:50%;width:10px;height:18px;border-radius:3px;opacity:0;pointer-events:none;}
+.cookie-scene.open .confetti{animation:confetti-fall 1.8s ease-out forwards;}
+@keyframes confetti-fall{0%{opacity:1;transform:translate(0,0) rotate(0deg)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(650deg)}}
+.cookie-caption{color:var(--gold);font-weight:bold;font-size:1.05rem;}
+.cookie-question{background:#14263a;border:1px solid #526783;border-radius:16px;padding:18px;margin:14px 0;text-align:right;line-height:1.9;}
+.cookie-counts{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:14px 0;}
+.cookie-counts span{background:#0e1928;border:1px solid #607895;border-radius:12px;padding:9px 15px;}
+footer{text-align:center;color:#8fa2bb;font-size:.9rem;margin-top:25px}
+.small{font-size:.92rem;color:var(--muted)}
+.roomdots{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:15px 0}
+.dot{width:32px;height:32px;border-radius:50%;background:#354b68;display:grid;place-items:center;font-size:.85rem}
+.dot.done{background:#1c8069;color:white}
+@media(max-width:560px){.roomtop{align-items:flex-start}.card{border-radius:16px}.problem{font-size:1.06rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="eyebrow">חדר בריחה מתמטי · שאלון 371</div>
+<h1>🔐 מבצע הסתברות</h1>
+<div class="subtitle">פיצוח הכספת: הסתברות דו־שלבית</div>
+
+</header>
+<div class="progressbox"><div class="progress" id="progress"></div></div>
+<div class="roomdots" id="dots"></div>
+<main id="game"></main>
+
+</div>
+<script>
+const stages = [
+ {title:"חימום",name:"שאלות פתיחה",story:"ענו על השאלות הבאות.",
+  tasks:[
+  {q:"בשקית 3 כדורים אדומים ו־2 כחולים. מה ההסתברות להוציא כדור אדום בהוצאה הראשונה?",a:["3/5","0.6"],hint:"מספר הכדורים האדומים חלקי מספר הכדורים הכולל.",solution:"יש 3 אדומים מתוך 5 כדורים, לכן ההסתברות היא 3/5 = 0.6."},
+  {q:"מטילים קובייה הוגנת פעמיים. מה ההסתברות לקבל 6 בשתי ההטלות?",a:["1/36","0.0277777778"],hint:"ההטלות בלתי תלויות: מכפילים את ההסתברויות של שתי ההטלות.",solution:"ההסתברות לקבל 6 בכל הטלה היא 1/6, ולכן 1/6 × 1/6 = 1/36."}
+ ]},
+ {title:"החדר האדום",name:"עם החזרה",story:"בארגז 3 כדורים אדומים, 2 כחולים וכדור ירוק אחד. מוציאים כדור, מחזירים אותו לארגז ומוציאים כדור נוסף.",
+ tasks:[
+  {q:"מה ההסתברות להוציא כדור כחול ואחריו כדור כחול?",a:["1/9","0.1111111111"],hint:"בכל הוצאה יש 2 כדורים כחולים מתוך 6. בגלל ההחזרה, ההסתברות נשארת זהה.",solution:"(2/6) × (2/6) = 4/36 = 1/9."},
+  {q:"מה ההסתברות שבהוצאת שני כדורים עם החזרה יתקבלו שני כדורים מאותו צבע?",a:["7/18","0.3888888889"],hint:"יש שלושה מסלולים מתאימים: אדום–אדום, כחול–כחול וירוק–ירוק. חשבו כל מסלול וחברו.",solution:"(3/6×3/6) + (2/6×2/6) + (1/6×1/6) = 9/36+4/36+1/36 = 14/36 = 7/18."},
+  {q:"מה ההסתברות שבהוצאת שני כדורים עם החזרה יתקבלו שני כדורים בצבעים שונים?",a:["11/18","0.6111111111"],hint:"המאורע המשלים ל'שני כדורים מאותו צבע' הוא 'שני כדורים בצבעים שונים'.",solution:"1 − 7/18 = 11/18. אפשר גם לחבר את ששת המסלולים שבהם הצבעים שונים."}
+ ]},
+ {title:"אתגר הבגרות",name:"משימה משולבת",story:"פתרו את השאלות הבאות.",
+ tasks:[
+  {q:"בכד 5 פתקים: 2 שעליהם כתוב א׳ ו־3 שעליהם כתוב ב׳. מוציאים פתק, מחזירים אותו ומוציאים פתק נוסף. מה ההסתברות ששני הפתקים יהיו עם אותיות שונות?",a:["12/25","0.48"],hint:"יש שני מסלולים מתאימים: א׳ ואז ב׳, או ב׳ ואז א׳. בגלל ההחזרה, ההסתברויות אינן משתנות.",solution:"א׳ ואז ב׳: (2/5)×(3/5)=6/25. ב׳ ואז א׳: (3/5)×(2/5)=6/25. יחד: 12/25."},
+ ]}
+];
+let stageIndex=0, taskIndex=0, score=0, hintsUsed=0, completed=0;
+const game=document.getElementById('game');
+function norm(s){return String(s).trim().replace(/\s/g,'').replace(',', '.').replace('٫','.').replace('−','-');}
+function numeric(s){
+ s=norm(s);
+ if(!s)return NaN;
+ if(/^[-+]?\d+\/[-+]?\d+$/.test(s)){let [a,b]=s.split('/').map(Number);return b===0?NaN:a/b;}
+ if(/^[-+]?\d+(\.\d+)?$/.test(s))return Number(s);
+ return NaN;
+}
+function calculateExpression(expression){
+ // מחשבון בטוח עם קדימות פעולות וסוגריים; תומך גם בסימני × ו־÷.
+ const source=norm(expression).replace(/[×·]/g,'*').replace(/[÷:]/g,'/');
+ if(!source || !/^[0-9+*/().-]+$/.test(source)) return NaN;
+ const tokens=source.match(/(?:\d+(?:\.\d*)?|\.\d+)|[()+*/-]/g);
+ if(!tokens || tokens.join('')!==source) return NaN;
+ let pos=0;
+ function factor(){
+  if(tokens[pos]==='+'){pos++;return factor();}
+  if(tokens[pos]==='-'){pos++;return -factor();}
+  if(tokens[pos]==='('){pos++;const v=expr();if(tokens[pos]!==')')throw Error('סוגריים');pos++;return v;}
+  const t=tokens[pos++];if(t===undefined || !/^((\d+(\.\d*)?)|(\.\d+))$/.test(t))throw Error('מספר');return Number(t);
+ }
+ function term(){let v=factor();while(tokens[pos]==='*'||tokens[pos]==='/'){const op=tokens[pos++],r=factor();if(op==='/'&&r===0)throw Error('חלוקה באפס');v=op==='*'?v*r:v/r;}return v;}
+ function expr(){let v=term();while(tokens[pos]==='+'||tokens[pos]==='-'){const op=tokens[pos++],r=term();v=op==='+'?v+r:v-r;}return v;}
+ try{const result=expr();return pos===tokens.length&&Number.isFinite(result)?result:NaN;}catch(e){return NaN;}
+}
+function gcdBig(a,b){a=a<0n?-a:a;b=b<0n?-b:b;while(b){const t=a%b;a=b;b=t;}return a||1n;}
+function rationalResult(expression){
+ // חישוב מדויק בשברים, כדי שתרגיל כמו 1/6*1/6 יחזיר 1/36 ולא קירוב עשרוני.
+ const source=norm(expression).replace(/[×·]/g,'*').replace(/[÷:]/g,'/');
+ if(!source || !/^[0-9+*/().-]+$/.test(source))return null;
+ const tokens=source.match(/(?:\d+(?:\.\d*)?|\.\d+)|[()+*/-]/g);
+ if(!tokens || tokens.join('')!==source)return null;
+ const make=(n,d=1n)=>{if(d===0n)throw Error('אפס');if(d<0n){n=-n;d=-d;}const g=gcdBig(n,d);return {n:n/g,d:d/g};};
+ const add=(a,b)=>make(a.n*b.d+b.n*a.d,a.d*b.d);
+ const sub=(a,b)=>make(a.n*b.d-b.n*a.d,a.d*b.d);
+ const mul=(a,b)=>make(a.n*b.n,a.d*b.d);
+ const div=(a,b)=>make(a.n*b.d,a.d*b.n);
+ let pos=0;
+ function factor(){if(tokens[pos]==='+'){pos++;return factor();}if(tokens[pos]==='-'){pos++;const x=factor();return make(-x.n,x.d);}if(tokens[pos]==='('){pos++;const x=expr();if(tokens[pos]!==')')throw Error('סוגריים');pos++;return x;}const t=tokens[pos++];if(t===undefined||! /^(\d+(\.\d*)?|\.\d+)$/.test(t))throw Error('מספר');if(t.includes('.')){const digits=t.split('.')[1].length;return make(BigInt(t.replace('.','')),10n**BigInt(digits));}return make(BigInt(t));}
+ function term(){let x=factor();while(tokens[pos]==='*'||tokens[pos]==='/'){const op=tokens[pos++],y=factor();x=op==='*'?mul(x,y):div(x,y);}return x;}
+ function expr(){let x=term();while(tokens[pos]==='+'||tokens[pos]==='-'){const op=tokens[pos++],y=term();x=op==='+'?add(x,y):sub(x,y);}return x;}
+ try{const x=expr();return pos===tokens.length?x:null;}catch(e){return null;}
+}
+function formatResult(n){
+ if(!Number.isFinite(n))return '';
+ if(Math.abs(n)<1e-12)return '0';
+ return String(Number(n.toPrecision(11)));
+}
+function handleCalculatorKey(key,field,status){
+ let v=field.value;
+ if(key==='clear'){v='';if(status)status.textContent='';}
+ else if(key==='back'){v=v.slice(0,-1);if(status)status.textContent='';}
+ else if(key==='='){
+  const result=calculateExpression(v);
+  if(Number.isFinite(result)){
+   const exact=v.includes('/')?rationalResult(v):null;
+   v=exact?(exact.d===1n?String(exact.n):String(exact.n)+'/'+String(exact.d)):formatResult(result);
+   if(status)status.textContent='תוצאה: '+v;
+  }
+  else if(status)status.textContent='לא ניתן לחשב — בדקו את התרגיל והסוגריים.';
+ }else{v+=key;if(status)status.textContent='';}
+ field.value=v;
+ field.dispatchEvent(new Event('input',{bubbles:true}));
+}
+
+function isCorrect(value,answers){
+ const n=numeric(value); if(!Number.isFinite(n))return false;
+ return answers.some(a=>{const x=numeric(a);return Math.abs(n-x)<1e-7;});
+}
+function updateProgress(){
+ const total=stages.reduce((n,s)=>n+s.tasks.length,0);
+ document.getElementById('progress').style.width=(completed/total*100)+'%';
+ document.getElementById('dots').innerHTML=stages.map((s,i)=>`<div class="dot ${i<stageIndex?'done':''}" title="${s.name}">${i<stageIndex?'✓':i+1}</div>`).join('');
+}
+function render(){
+ updateProgress();
+ if(stageIndex>=stages.length){renderVault();return;}
+ const s=stages[stageIndex],t=s.tasks[taskIndex];
+ game.innerHTML=`<section class="card">
+ <div class="roomtop"><span class="roomtag">תחנה ${stageIndex+1} מתוך ${stages.length} · ${s.name}</span><span class="score">ניקוד: ${score}</span></div>
+ <h2>${s.title}</h2><p class="story">${s.story}</p>
+ <div class="problem">${t.q}</div>
+ <label for="answer">התשובה שלך:</label><br><br>
+ <textarea id="answer" rows="2" inputmode="none" readonly autocomplete="off" placeholder="הקלידו את התשובה"></textarea>
+ <div id="calcStatus" class="calcresult" aria-live="polite"></div>
+ <div class="keypad" id="keypad" aria-label="מחשבון">
+  <button type="button" data-key="clear" class="utility">AC</button><button type="button" data-key="(" class="operator">(</button><button type="button" data-key=")" class="operator">)</button><button type="button" data-key="back" class="utility">⌫</button>
+  <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button><button type="button" data-key="/" class="operator">/</button>
+  <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button><button type="button" data-key="*" class="operator">×</button>
+  <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button><button type="button" data-key="-" class="operator">−</button>
+  <button type="button" data-key="0">0</button><button type="button" data-key=".">.</button><button type="button" data-key="=" class="equals">=</button><button type="button" data-key="+" class="operator">+</button>
+ </div>
+ <div class="controls"><button class="primary" id="check">בדיקת תשובה</button><button class="secondary" id="hintBtn">רמז 💡</button></div>
+ <div class="hint" id="hint">${t.hint}</div><div class="feedback" id="feedback" aria-live="polite"></div>
+ <div class="controls hidden" id="nextControls"><button class="success" id="nextBtn">לתחנה הבאה ←</button></div>
+ </section>`;
+ const answerField=document.getElementById('answer');
+ const calcStatus=document.getElementById('calcStatus');
+ document.querySelectorAll('#keypad button').forEach(btn=>btn.addEventListener('click',()=>handleCalculatorKey(btn.dataset.key,answerField,calcStatus)));
+ document.getElementById('check').onclick=check;
+ document.getElementById('answer').addEventListener('keydown',e=>{if(e.key==='Enter')check();});
+ document.getElementById('hintBtn').onclick=()=>{document.getElementById('hint').style.display='block';hintsUsed++;};
+}
+function check(){
+ const s=stages[stageIndex],t=s.tasks[taskIndex],v=document.getElementById('answer').value,fb=document.getElementById('feedback');
+ if(!v.trim()){fb.className='feedback bad';fb.textContent='צריך להקליד תשובה לפני הבדיקה.';return;}
+ if(isCorrect(v,t.a)){
+  score+=document.getElementById('hint').style.display==='block'?(50/7):(100/7);completed++;
+  fb.className='feedback good';fb.innerHTML='פתחתם את המנעול! 🔓<br>'+t.solution;
+  document.getElementById('check').disabled=true;
+  document.getElementById('check').textContent='התשובה נבדקה';
+  document.getElementById('hintBtn').disabled=true;
+  document.getElementById('nextControls').classList.remove('hidden');
+  document.getElementById('nextBtn').onclick=()=>{
+   if(taskIndex<stages[stageIndex].tasks.length-1){taskIndex++;render();}
+   else{stageIndex++;taskIndex=0;render();}
+  };
+ }else{
+  fb.className='feedback bad';fb.innerHTML='עדיין לא נפתח. בדקו את מספר האפשרויות ואת ההסתברות בכל שלב. אפשר לנסות שוב או לפתוח רמז.';
+ }
+}
+function renderVault(){
+ updateProgress();
+ game.innerHTML=`<section class="card vault">
+ <div class="roomtag">כל התחנות הושלמו!</div>
+ <h2>🎁 האתגר האחרון: פותחים את קופסת העוגיות!</h2>
+ <div class="cookie-scene" id="cookieScene" role="img" aria-label="קופסת עוגיות חגיגית נפתחת ובה עוגיות חמאה ושוקולד">
+  <div class="cookie-box"><div class="cookie-lid"></div><div class="cookie-base"><i class="cookie"></i><i class="cookie"></i><i class="cookie choco"></i><i class="cookie choco"></i></div>
+  <i class="confetti" style="--dx:-150px;--dy:145px;background:#f5c451"></i><i class="confetti" style="--dx:-105px;--dy:180px;background:#5ee0b5;animation-delay:.08s"></i><i class="confetti" style="--dx:-55px;--dy:155px;background:#ff7c83;animation-delay:.14s"></i><i class="confetti" style="--dx:55px;--dy:165px;background:#9e8cff;animation-delay:.04s"></i><i class="confetti" style="--dx:110px;--dy:180px;background:#f5c451;animation-delay:.12s"></i><i class="confetti" style="--dx:155px;--dy:140px;background:#5ee0b5;animation-delay:.2s"></i>
+ </div>
+  <div class="cookie-caption">קופסה חגיגית מלאה בהפתעות 🍪</div>
+ </div>
+ <button class="secondary" id="openCookies">פתחו את הקופסה 🎀</button>
+ <div class="cookie-question">
+  בקופסה יש <b>7 עוגיות</b>: 3 עוגיות חמאה ו־4 עוגיות שוקולד.
+  מוציאים באקראי <b>עוגייה אחת, מחזירים אותה לקופסה, ואז מוציאים עוגייה נוספת</b> (עם החזרה).<br>
+  מה ההסתברות להוציא <b>לפחות עוגיית שוקולד אחת</b>?
+  <div class="cookie-counts"><span>🧈 3 עוגיות חמאה</span><span>🍫 4 עוגיות שוקולד</span></div>
+ </div>
+ <label for="answer">התשובה שלך:</label><br><br>
+ <textarea id="answer" rows="2" inputmode="none" readonly autocomplete="off" placeholder="הקלידו שבר או מספר עשרוני"></textarea>
+ <div id="calcStatus" class="calcresult" aria-live="polite"></div>
+ <div class="keypad" id="keypad" aria-label="מחשבון">
+  <button type="button" data-key="clear" class="utility">AC</button><button type="button" data-key="(" class="operator">(</button><button type="button" data-key=")" class="operator">)</button><button type="button" data-key="back" class="utility">⌫</button>
+  <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button><button type="button" data-key="/" class="operator">/</button>
+  <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button><button type="button" data-key="*" class="operator">×</button>
+  <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button><button type="button" data-key="-" class="operator">−</button>
+  <button type="button" data-key="0">0</button><button type="button" data-key="." >.</button><button type="button" data-key="=" class="equals">=</button><button type="button" data-key="+" class="operator">+</button>
+ </div>
+ <div class="controls" style="justify-content:center"><button class="primary" id="checkCookie">בדיקת תשובה</button></div>
+ <div class="feedback" id="cookieFeedback" aria-live="polite"></div>
+ <div id="finish" class="hidden"><h2>🎉 הצלחתם!</h2><p>פתחתם את קופסת העוגיות וגם פיצחתם את אתגר ההסתברות האחרון!</p><p>ניקוד סופי: <b>${Math.round(score+100/7)} מתוך 100</b> · רמזים שנפתחו: <b>${hintsUsed}</b></p><button class="secondary" onclick="location.reload()">משחק מחדש</button></div>
+ </section>`;
+ document.getElementById('openCookies').onclick=()=>{document.getElementById('cookieScene').classList.add('open');document.getElementById('openCookies').textContent='הקופסה נפתחה! 🍪';};
+ const answerField=document.getElementById('answer');
+ const calcStatus=document.getElementById('calcStatus');
+ document.querySelectorAll('#keypad button').forEach(btn=>btn.addEventListener('click',()=>handleCalculatorKey(btn.dataset.key,answerField,calcStatus)));
+ document.getElementById('checkCookie').onclick=()=>{
+  const fb=document.getElementById('cookieFeedback'),v=answerField.value;
+  if(isCorrect(v,['40/49','0.8163265306'])){
+   score+=100/7;fb.className='feedback good';fb.innerHTML='נכון מאוד! 🎉<br>נחשב בעזרת המאורע המשלים: מכיוון שמחזירים את העוגייה לקופסה, ההסתברות להוציא עוגיית חמאה בכל הוצאה היא 3/7. לכן ההסתברות ששתי העוגיות יהיו חמאה היא (3/7)×(3/7)=9/49. ההסתברות שלפחות אחת תהיה עוגיית שוקולד היא 1−9/49=<b>40/49</b>.';
+   document.getElementById('checkCookie').disabled=true;document.getElementById('finish').classList.remove('hidden');
+  }else{fb.className='feedback bad';fb.textContent='לא בדיוק. נסו לחשב קודם את ההסתברות שלא תצא אף עוגיית שוקולד, כלומר ששתי העוגיות יהיו חמאה. זכרו: מחזירים את העוגייה לקופסה לפני ההוצאה השנייה.';}
+ };
+}
+
+render();
+</script>
+</body>
+</html>
