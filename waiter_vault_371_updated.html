@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מבצע מודל לינארי – פיצוח הכספת</title>
+<style>
+:root{--bg:#f3f7fc;--panel:#ffffff;--gold:#f2c14e;--mint:#4bc6a4;--red:#d95b68;--text:#203047;--muted:#52647b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 15% 10%,#ffffff 0,#eaf2fb 52%,#dce8f5 100%);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+.wrap{max-width:920px;margin:auto;padding:18px 14px 45px}
+header{display:none}
+.eyebrow,.roomtag{color:var(--gold);font-weight:bold}
+h1{font-size:clamp(2rem,5vw,3rem);margin:9px 0}
+.subtitle,.story{color:var(--muted);line-height:1.7}
+.badges,.controls,.roomtop{display:flex;gap:9px;justify-content:center;align-items:center;flex-wrap:wrap}
+.badge{border:1px solid #c4d2e2;border-radius:30px;padding:7px 12px;background:#ffffff;color:#29405b}
+.progressbox{background:#d5e0ed;border-radius:20px;height:10px;overflow:hidden;margin:12px auto 18px;max-width:650px}
+.progress{height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--gold));transition:.3s}
+.roomdots{display:flex;gap:9px;justify-content:center;margin:14px}
+.dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#cbd8e7;color:#203047;font-weight:bold}
+.dot.done{background:#1c8069}
+.card{background:linear-gradient(145deg,#ffffff,#f7faff);border:1px solid #c8d6e6;border-radius:20px;padding:clamp(12px,3vw,22px);box-shadow:0 12px 32px #29405b20;margin:14px 0}
+.roomtop{justify-content:space-between}
+.score{color:var(--mint);font-weight:bold}
+h2{margin:12px 0;font-size:1.55rem}
+.problem{font-size:1.08rem;line-height:1.65;margin:10px 0}
+.models{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px;margin:8px 0 12px;padding:5px 0;background:#f3f7fcf2;backdrop-filter:blur(7px);border-radius:12px}.model{background:#edf5ff;border:1px solid #b9cde3;border-radius:12px;padding:11px 14px;text-align:center;color:#203047;font-size:1.08rem;line-height:1.6}.model strong{display:block;font-size:.92rem;color:#52647b;margin-bottom:3px}.model b{direction:ltr;unicode-bidi:isolate;display:inline-block;font-size:1.25rem;color:#173d63}.reminder{background:#eef5fc;border:1px solid #c7d8e9;border-radius:14px;padding:14px 17px;margin:14px 0;line-height:1.85}
+.reminder h3{color:#946400;margin:0 0 8px}
+.graphs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}
+.graph{background:#f7fbff;border:1px solid #b9cbdc;border-radius:14px;padding:12px;text-align:center;color:#203047}
+.graph svg{width:100%;max-width:300px;height:auto}
+.graph b{display:block;margin-bottom:7px;color:#203047}
+.answergrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:14px 0}
+.answerbox{display:flex;flex-direction:column;min-width:0}.answerbox label{display:block;font-weight:bold;margin-bottom:6px;line-height:1.5;flex:1}.answerbox input{margin-top:auto}.stage-two-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}.stage-two-grid .answerbox{min-height:116px}
+input{width:100%;background:#ffffff;border:2px solid #a9bdd3;border-radius:11px;padding:12px;color:#203047;font-size:1.15rem;text-align:center;direction:ltr}
+input:focus{border-color:#d49b16;outline:none}
+.keypad{display:grid;grid-template-columns:repeat(5,minmax(45px,1fr));gap:7px;max-width:420px;margin:14px auto}.keypad button.operator{background:#526b89;color:#fff}.keypad button.equals{background:var(--mint);color:#10251f}
+button{border:0;border-radius:11px;padding:12px 16px;font-size:1rem;font-weight:bold;cursor:pointer}
+.keypad button{background:#e5edf6;color:#203047;border:1px solid #a9bdd3;font-size:1.08rem;min-height:48px;padding:9px 6px}
+.keypad button.utility{background:#dce7f1;color:#203047;border:1px solid #a9bdd3}
+.algebra-keypad{grid-template-columns:repeat(5,minmax(45px,1fr));max-width:440px;background:#f4f8fc;border:1px solid #c8d6e6;border-radius:14px;padding:9px}
+.algebra-keypad button[data-k="x"]{background:#e7f2ff;border-color:#8eb4dc;color:#173d63;font-weight:800}
+.challenge-fields .answerbox{min-height:88px}
+.challenge-fields .answerbox input{text-align:center}
+.primary{background:#f2c14e;color:#172033}.secondary{background:#526b89;color:white;border:1px solid #526b89}.success{background:var(--mint);color:#10251f}
+.feedback,.hint{display:none;margin-top:14px;padding:13px;border-radius:12px;line-height:1.8}
+.feedback.good{display:block;background:#e4f6ee;color:#15583f;border:1px solid #75bd9c}
+.feedback.bad{display:block;background:#fff0f0;color:#8b2020;border:1px solid #e2a1a1}
+.hint{background:#fff8e6;border-right:4px solid #d49b16;color:#493b1d}
+.hidden{display:none!important}
+.vault{text-align:center}
+.codeinput{font-size:1.8rem;letter-spacing:10px;max-width:230px}
+footer{text-align:center;color:#5c6f86;font-size:.9rem;margin-top:22px}
+.trophy-wall{font-size:clamp(1.8rem,6vw,3rem);line-height:1.7;letter-spacing:5px;margin:12px auto;color:#a87500}
+.celebration{background:linear-gradient(145deg,#fff,#fff9e7);border:2px solid #e8c45d}
+.score-award{display:inline-block;background:#fff1bd;border:2px solid #e5bd4d;border-radius:16px;padding:12px 20px;font-size:1.3rem;font-weight:bold;margin:12px}
+.small{color:#52647b;font-size:.92rem;line-height:1.6}
+.step-list{ text-align:right; }
+.step-list ol{margin:0;padding-right:22px;line-height:1.9}
+.welcome-card{text-align:center;overflow:hidden;background:radial-gradient(circle at 50% 0,#fff8df 0,#fff 42%,#edf6ff 100%);border:2px solid #e8c45d;padding:clamp(22px,5vw,42px)}
+.welcome-icon{font-size:clamp(3.5rem,12vw,6rem);line-height:1.2;margin:8px auto 12px;filter:drop-shadow(0 5px 4px #20304722)}
+.welcome-card h2{font-size:clamp(2rem,7vw,3.1rem);margin:8px 0;color:#173d63}
+.welcome-card .welcome-question{font-size:clamp(1.15rem,4vw,1.5rem);font-weight:bold;line-height:1.7;margin:12px auto;max-width:620px}
+.welcome-card .welcome-desc{max-width:620px;margin:8px auto 20px;line-height:1.8;color:#52647b}
+.welcome-start{font-size:1.2rem;padding:15px 30px;box-shadow:0 5px 0 #c39425;margin-top:8px}
+.stage-points{font-size:.9rem;color:#52647b;background:#eef5fc;border-radius:20px;padding:5px 10px;margin-inline-start:auto}
+.score{white-space:nowrap}
+@media(max-width:380px){.keypad{gap:5px}.keypad button{min-height:44px;font-size:1rem}}
+@media(max-width:560px){.graphs{grid-template-columns:1fr}.problem{font-size:1rem}.roomtop{align-items:flex-start}.models{grid-template-columns:1fr 1fr;gap:5px}.model{padding:7px 4px;font-size:.95rem}.model b{font-size:1.05rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="eyebrow">חדר בריחה מתמטי · שאלון 371 · 3 יחידות</div>
+ <h1>🔐 פיצוח כספת מלצרים</h1>
+ <div class="subtitle">שאלת המודל הלינארי – יוצאים לדרך!</div>
+</header>
+<div class="progressbox"><div class="progress" id="progress"></div></div>
+<div class="roomdots" id="dots"></div>
+<main id="game"></main>
+<footer>מומלץ לכתוב את דרך הפתרון במחברת לפני הקלדת התשובות. אפשר להיעזר במחשבון.</footer>
+</div>
+<script>
+const stages=[
+ {name:"סעיף א׳ · זיהוי הגרפים",title:"התחנה הראשונה – מזהים גרף",
+ graph:true,
+ question:"באולם א׳ משלמים 80 שקלים קבועים ועוד 70 שקלים לכל שולחן. באולם ב׳ משלמים 150 שקלים קבועים ועוד 56 שקלים לכל שולחן. איזה גרף מתאר את אולם א׳?",
+ labels:["איזה גרף מתאר את אולם א׳? (1 או 2)","מהו התשלום הקבוע באולם א׳? (בשקלים)"],
+ answers:["1","80"],
+ hint:"בדקו מאיזה גובה מתחיל כל גרף. התשלום הקבוע הוא נקודת החיתוך עם ציר התשלום.",
+ solution:"גרף 1 מתחיל ב-80 ולכן מתאר את אולם א׳. גרף 2 מתחיל ב-150 ולכן מתאר את אולם ב׳.",
+ },
+ {name:"סעיף ב׳ · חישוב והיגדים",title:"התחנה השנייה – קודם מחשבים, אחר כך משווים",
+ question:"",
+ labels:["אולם א׳ – תשלום עבור 5 שולחנות (₪)","אולם ב׳ – תשלום עבור 5 שולחנות (₪)","אולם א׳ – תשלום עבור 6 שולחנות (₪)","אולם ב׳ – תשלום עבור 6 שולחנות (₪)","היגד 1: עבור 5 שולחנות התשלום בשני האולמות שווה. (1 / 0)","היגד 2: עבור 6 שולחנות אולם א׳ משלם יותר מאולם ב׳. (1 / 0)"],
+ answers:["430","430","500","486","1","1"],
+ hint:"בדקו את ארבעת התשלומים שחישבתם, ואז קבעו אם כל אחד משני ההיגדים נכון או לא נכון.",
+ solution:"עבור 5 שולחנות: אולם א׳ 80+70×5=430 ₪ ואולם ב׳ 150+56×5=430 ₪. עבור 6 שולחנות: אולם א׳ 500 ₪ ואולם ב׳ 486 ₪. לכן שני ההיגדים נכונים.",
+ },
+ {name:"סעיף ג׳ · תשלום לתומר",title:"התחנה השלישית – מחשבים את שכרו של תומר",
+ story:"תומר עובד באולם א׳.",
+ question:"תומר אחראי ל-7 שולחנות באירוע. כמה כסף יקבל תומר באירוע?",
+ labels:["התשלום של תומר (בשקלים)"],
+ answers:["570"],
+ hint:"חשבו את התשלום הקבוע ואת התשלום עבור שבעת השולחנות, ואז חברו.",
+ solution:"80+70×7=80+490=570. תומר יקבל 570 שקלים.",
+ },
+ {name:"סעיף ד׳ · מציאת מספר השולחנות",title:"התחנה הרביעית – כמה שולחנות לנדב?",
+ question:"נדב הוא מלצר שעובד באולם ב׳. הוא מקבל תשלום של 598 שקלים בכל אירוע. מצאו לכמה שולחנות נדב אחראי בכל אירוע.",
+ labels:["מספר השולחנות של נדב"],
+ answers:["8"],
+ hint:"התחילו בהפחתת התשלום הקבוע, ולאחר מכן חלקו בתשלום עבור כל שולחן.",
+ solution:"598=150+56x, לכן 448=56x ומכאן x=8. נדב אחראי ל-8 שולחנות.",
+ },
+ {name:"סעיף ה׳ · אתגר נוסף",title:"אתגר לבחירה – כמה אירועים עבד תומר?",
+ steps:["נסמן ב-x את מספר האירועים של תומר. נדב עבד 3 אירועים יותר מתומר."],
+ question:"תומר מקבל 570 שקלים בכל אירוע ונדב מקבל 598 שקלים בכל אירוע. נדב עבד 3 אירועים יותר מתומר. יחד הם הרוויחו 15,810 שקלים. כמה אירועים עבד תומר?",
+ textAnswers:true,
+ labels:["מספר האירועים – נדב","מספר האירועים – תומר","תשלום עבור האירועים – נדב (₪)","תשלום עבור האירועים – תומר (₪)","כתבו משוואה המתארת את התשלום של שניהם יחד","פתיחת סוגריים","כינוס איברים דומים","העברת אגפים","בידוד x"],
+ answers:["x+3","x","598(x+3)","570x","598(x+3)+570x=15810","598x+1794+570x=15810","1168x+1794=15810","1168x=14016","x=12"],
+ hint:"התקדמו שורה אחר שורה: מספר האירועים, התשלום של כל אחד, משוואה משותפת, פתיחת סוגריים, כינוס איברים דומים, העברת אגפים ובידוד x.",
+ solution:"נדב: x+3 אירועים; תומר: x אירועים. התשלומים: 598(x+3) ו-570x. המשוואה: 598(x+3)+570x=15810. פתיחת סוגריים: 598x+1794+570x=15810. כינוס: 1168x+1794=15810. העברת אגפים: 1168x=14016. בידוד x: x=12. תומר עבד 12 אירועים.",
+ }
+];
+let si=0,score=0,hinted=false,done=0,started=false;
+const stageWeights=[25,25,25,25,0];
+const awarded=stages.map(s=>s.answers.map(()=>false));
+const stageCompleted=stages.map(()=>false);
+const scoreText=()=>String(Math.round((score+Number.EPSILON)*10)/10);
+function welcome(){
+ document.getElementById('progress').parentElement.classList.add('hidden');
+ document.getElementById('dots').classList.add('hidden');
+ game.innerHTML=`<section class="card welcome-card">
+  <div class="welcome-icon">🔐🎯</div>
+  <div class="eyebrow">חדר בריחה מתמטי · שאלון 371 · 3 יחידות</div>
+  <h2>פיצוח כספת המלצרים</h2>
+  <div class="welcome-question">האם תצליחו לפצח את המשימה?</div>
+  <p class="welcome-desc">יוצאים למסע בין ארבע תחנות: מזהים גרפים, מחשבים תשלומים ומגלים את הקשר בין מספר השולחנות לתשלום. בכל סעיף אפשר לצבור עד 25 נקודות.</p>
+  <div class="badges"><span class="badge">📈 מזהים גרף</span><span class="badge">🧮 מציבים ומחשבים</span><span class="badge">🏆 צוברים ניקוד</span></div>
+  <button class="primary welcome-start" id="startGame">מתחילים לפצח! 🚀</button>
+ </section>`;
+ document.getElementById('startGame').onclick=()=>{started=true;document.getElementById('progress').parentElement.classList.remove('hidden');document.getElementById('dots').classList.remove('hidden');render();};
+}
+const game=document.getElementById('game');
+function progress(){
+ document.getElementById('progress').style.width=(Math.min(done,4)/4*100)+'%';
+ document.getElementById('dots').innerHTML=stages.slice(0,4).map((s,i)=>`<div class="dot ${i<si?'done':''}">${i<si?'✓':i+1}</div>`).join('');
+}
+function graphSvg(start,slope){
+ const x0=38,y0=174,scaleX=29,scaleY=.12;
+ const X=x=>x0+x*scaleX, Y=y=>y0-y*scaleY;
+ let xEnd=7,yEnd=start+slope*xEnd;
+ return `<svg viewBox="0 0 280 205" role="img" aria-label="גרף של תשלום כתלות במספר השולחנות">
+ <line x1="${x0}" y1="12" x2="${x0}" y2="${y0}" stroke="#52677d" stroke-width="2"/>
+ <line x1="${x0}" y1="${y0}" x2="270" y2="${y0}" stroke="#52677d" stroke-width="2"/>
+ <text x="12" y="18" fill="#52677d" font-size="11">תשלום</text><text x="235" y="197" fill="#52677d" font-size="11">שולחנות</text>
+ <line x1="${X(0)}" y1="${Y(start)}" x2="${X(xEnd)}" y2="${Y(yEnd)}" stroke="#16866a" stroke-width="4"/>
+ <circle cx="${X(0)}" cy="${Y(start)}" r="4" fill="#9a6500"/>
+ <text x="${X(0)+7}" y="${Y(start)-8}" fill="#9a6500" font-size="12">${start}</text>
+ <text x="${X(3)+5}" y="${Y(start+slope*3)-9}" fill="#203047" font-size="11">עלייה</text>
+ </svg>`;
+}
+function evaluateArithmetic(input){
+ if(!input) throw Error('empty');
+ let i=0;
+ function number(){
+  if(input[i]==='+'){i++;return number();}
+  if(input[i]==='-'){i++;return -number();}
+  if(input[i]==='('){i++;const v=addSub();if(input[i]!==')')throw Error('paren');i++;return v;}
+  const start=i;while(i<input.length && /[0-9.]/.test(input[i]))i++;
+  if(start===i)throw Error('number');
+  const n=Number(input.slice(start,i));if(!Number.isFinite(n))throw Error('number');return n;
+ }
+ function mulDiv(){let v=number();while(input[i]==='*'||input[i]==='/'){const op=input[i++],r=number();if(op==='/'&&r===0)throw Error('zero');v=op==='*'?v*r:v/r;}return v;}
+ function addSub(){let v=mulDiv();while(input[i]==='+'||input[i]==='-'){const op=input[i++],r=mulDiv();v=op==='+'?v+r:v-r;}return v;}
+ const result=addSub();if(i!==input.length)throw Error('syntax');return result;
+}
+function modelStrip(){
+ return `<div class="models" aria-label="המשוואות של שני האולמות">
+ <div class="model"><strong>אולם א׳</strong><b>Y = 80 + 70x</b></div>
+ <div class="model"><strong>אולם ב׳</strong><b>Y = 150 + 56x</b></div>
+ </div>`;
+}
+function render(){
+ progress();
+ if(si>=5){celebrate(true);return;}
+ const s=stages[si];
+ let graph=s.graph?`<div class="graphs"><div class="graph"><b>גרף 1</b>${graphSvg(80,70)}<span class="small">מתחיל ב-80 ועולה בקצב 70</span></div><div class="graph"><b>גרף 2</b>${graphSvg(150,56)}<span class="small">מתחיל ב-150 ועולה בקצב 56</span></div></div>`:"";
+ game.innerHTML=`<section class="card">
+ <div class="roomtop"><span class="roomtag">${si===4?'⭐ אתגר לבחירה':`תחנה ${si+1} מתוך 4`} · ${s.name}</span><span class="score">ניקוד: ${scoreText()}/100</span><span class="stage-points">${si<4?`הסעיף שווה ${stageWeights[si]} נקודות`:'אתגר בונוס'}</span></div>
+ <h2>${s.title}</h2>${modelStrip()}${s.story?`<p class="story">${s.story}</p>`:''}
+ ${s.steps?`<div class="reminder step-list"><ol>${s.steps.map(step=>`<li>${step}</li>`).join('')}</ol></div>`:''}
+ <div class="problem">${s.question}</div>${graph}
+ <div class="answergrid ${si===1?'stage-two-grid':s.textAnswers?'challenge-fields':''}">${s.labels.map((l,i)=>`<div class="answerbox"><label for="a${i}">${l}</label><input id="a${i}" type="text" ${s.textAnswers?'inputmode="text" autocomplete="off"':'inputmode="none" readonly'} placeholder="תשובה"></div>`).join('')}</div>
+ <div class="keypad ${s.textAnswers?'algebra-keypad':''}" id="keypad">
+ ${(s.textAnswers?["7","8","9","DEL","AC","4","5","6","x","(","1","2","3",")","+","0","−","×","=","."]:["7","8","9","DEL","AC","4","5","6","×","÷","1","2","3","+","−","0",".","(",")","="]).map(k=>`<button type="button" class="${["DEL","AC"].includes(k)?'utility':k==='='?'equals':['÷','×','−','+'].includes(k)?'operator':''}" data-k="${k}">${k}</button>`).join('')}
+ </div>
+ <div class="controls"><button class="primary" id="check">בדיקת תשובות</button>${si===1?'':`<button class="secondary" id="hintBtn">רמז 💡</button>`}</div>
+ ${si===1?'':`<div class="hint" id="hint">${s.hint}</div>`}<div class="feedback" id="feedback"></div>
+ <div class="controls hidden" id="nextControls"><button class="success" id="nextBtn">המשך לתחנה הבאה ←</button></div>
+ </section>`;
+ let active=document.getElementById('a0');
+ let calculated=false;
+ s.labels.forEach((_,i)=>document.getElementById('a'+i).addEventListener('click',()=>{active=document.getElementById('a'+i);calculated=active.value.includes(' = ');}));
+ document.querySelectorAll('#keypad button').forEach(b=>b.onclick=()=>{
+  let k=b.dataset.k,v=active.value;
+  if(k==='AC'){v='';calculated=false;}
+  else if(k==='DEL'){
+   if(calculated){v=v.split(' = ')[0];calculated=false;}
+   v=v.slice(0,-1);
+  }
+  else if(k==='=' && s.textAnswers){v+='=';}
+  else if(k==='='){
+   if(calculated) return;
+   const expr=v.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/,/g,'.').replace(/\s/g,'');
+   try{
+    const result=evaluateArithmetic(expr);
+    if(Number.isFinite(result)){
+     const rounded=Math.round((result+Number.EPSILON)*100000000)/100000000;
+     v=v+' = '+String(rounded);calculated=true;
+    }
+   }catch(e){const fb=document.getElementById('feedback');fb.className='feedback bad';fb.textContent='לא ניתן לחשב את התרגיל. בדקו את הסימנים והסוגריים ונסו שוב.';return;}
+  }else{if(calculated){v='';calculated=false;}v+=k;}
+  active.value=v;
+ });
+ const hintButton=document.getElementById('hintBtn');
+ if(hintButton) hintButton.onclick=()=>{document.getElementById('hint').style.display='block';hinted=true;hintButton.disabled=true;};
+ document.getElementById('check').onclick=check;
+}
+function check(){
+ const s=stages[si],vals=s.answers.map((_,i)=>document.getElementById('a'+i).value.trim());
+ const fb=document.getElementById('feedback');
+ if(vals.some(v=>!v)){fb.className='feedback bad';fb.textContent='השלימו את כל שדות התשובה לפני הבדיקה.';return;}
+ const normalize=(v)=>{v=v.trim().toLowerCase().replace(/\s/g,'').replace(/×/g,'*').replace(/·/g,'*').replace(/,/g,'');return v.replace(/^גרף/i,'').replace(/^אולם/i,'');};
+ const fieldCorrect=vals.map((v,i)=>{
+  let got=normalize(v), expected=normalize(s.answers[i]);
+  if(!s.textAnswers && got.includes('=')) got=got.slice(got.lastIndexOf('=')+1);
+  if(s.textAnswers){
+   const algebra=v=>v.replace(/[\s₪,]/g,'').replace(/[×·]/g,'').replace(/\*/g,'').replace(/−/g,'-').toLowerCase();
+   const g=algebra(got), e=algebra(expected);
+   const alternatives={
+    0:['x+3','3+x'],1:['x'],2:['598(x+3)','598x+1794'],3:['570x'],
+    4:['598(x+3)+570x=15810','570x+598(x+3)=15810','15810=598(x+3)+570x','15810=570x+598(x+3)'],
+    5:['598x+1794+570x=15810','570x+598x+1794=15810'],
+    6:['1168x+1794=15810'],7:['1168x=14016'],8:['x=12']
+   };
+   return (alternatives[i]||[e]).includes(g);
+  }
+  return got===expected;
+ });
+ // סעיפים א׳–ד׳ שווים 25 נקודות כל אחד. הניקוד לכל תשובה נכונה נצבר פעם אחת בלבד.
+ if(si<4){
+  const pointsPerAnswer=stageWeights[si]/s.answers.length;
+  fieldCorrect.forEach((isCorrect,i)=>{if(isCorrect&&!awarded[si][i]){score+=pointsPerAnswer;awarded[si][i]=true;}});
+  score=Math.min(100,Math.round((score+Number.EPSILON)*10000)/10000);
+ }
+ const correctCount=fieldCorrect.filter(Boolean).length;
+ if(fieldCorrect.every(Boolean)){
+  if(!stageCompleted[si]){done++;stageCompleted[si]=true;}
+  fb.className='feedback good';fb.innerHTML='מצוין! כל התשובות בסעיף נכונות!<br>'+s.solution+`<br><b>ניקוד בסעיף: ${si<4?stageWeights[si]:0} נקודות. ניקוד מצטבר: ${scoreText()}/100.</b>`;
+  document.getElementById('check').disabled=true;if(document.getElementById('hintBtn'))document.getElementById('hintBtn').disabled=true;
+  document.getElementById('nextControls').classList.remove('hidden');
+  document.getElementById('nextBtn').textContent=si===3?'סיום וחגיגה 🏆':si===4?'חזרה לחגיגה 🏆':'המשך לתחנה הבאה ←';
+  document.getElementById('nextBtn').onclick=()=>{if(si===3){celebrate(false);}else if(si===4){celebrate(true);}else{si++;hinted=false;render();}};
+ }else{
+  const earned=si<4?Math.round((fieldCorrect.filter((v,i)=>v&&awarded[si][i]).length*stageWeights[si]/s.answers.length)*10)/10:0;
+  fb.className='feedback bad';
+  fb.innerHTML=`נכונות ${correctCount} מתוך ${s.answers.length} תשובות. ${si<4?`הניקוד שנצבר בסעיף עד כה: ${earned}/${stageWeights[si]} נקודות.`:''}<br>התשובות הנכונות נשמרו בניקוד. תקנו את השורות השגויות ונסו שוב.`;
+ }
+}
+function celebrate(afterChallenge=false){
+ progress();
+ const challengeDone=afterChallenge && si===4 && done>4;
+ game.innerHTML=`<section class="card vault celebration">
+  <div class="trophy-wall" aria-label="קיר גביעים">🏆 🏆 🏆 🏆 🏆<br>🏆 🥇 🏆 🥇 🏆</div>
+  <div class="roomtag">${challengeDone?'גם אתגר הבונוס הושלם!':'ארבע התחנות הושלמו בהצלחה!'}</div>
+  <h2 style="font-size:2.2rem">🎉 כל הכבוד!!! 🎉</h2>
+  <p style="font-size:1.2rem;line-height:1.8">${challengeDone?'פתרתם גם את האתגר הנוסף. אתם אלופי המודל הלינארי!':'זיהיתם גרפים, הצבתם במשוואות, חישבתם והשוויתם. הצלחתם להשלים את משחק פיצוח כספת המלצרים!'}</p>
+  ${modelStrip()}
+  <div class="score-award">🏆 הציון הסופי: ${scoreText()}/100 🏆</div>
+  <div class="trophy-wall" aria-hidden="true">🥇 🏆 🥇 🏆 🥇<br>🏆 🏆 🏆 🏆 🏆</div>
+  <p><b>אתם אלופי המודל הלינארי!</b></p><p class="small">הציון מחושב לפי ארבעת סעיפי החובה. האתגר הנוסף הוא בונוס ואינו משנה את הציון.</p>
+  ${!challengeDone?'<button class="primary" id="challengeBtn">⭐ לאתגר נוסף – תחנה 5 (לבחירה)</button>':''}
+  <button class="secondary" id="restartBtn">משחק חדש</button>
+ </section>`;
+ const cb=document.getElementById('challengeBtn');
+ if(cb) cb.onclick=()=>{si=4;hinted=false;render();};
+ document.getElementById('restartBtn').onclick=()=>location.reload();
+}
+welcome();
+</script>
+</body>
+</html>
