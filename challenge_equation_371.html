@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>אתגר – פתרון משוואה בנעלם אחד</title>
+<style>
+:root{--bg:#f3f7fc;--text:#203047;--muted:#52647b;--line:#b9cbdc;--mint:#4bc6a4}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 10%,#fff 0,#eaf2fb 52%,#dce8f5 100%);font-family:Arial,sans-serif;color:var(--text)}
+.wrap{max-width:720px;margin:auto;padding:16px 14px 36px}header{text-align:center;padding:2px 4px}header .tag{font-size:.76rem}h1{font-size:clamp(1.05rem,3.6vw,1.45rem);margin:2px 0}.sub{color:var(--muted);line-height:1.3;font-size:.84rem}.hero{padding:22px 14px 18px;text-align:center;border-radius:22px;background:linear-gradient(145deg,#fff8df,#fff 58%,#e8f4ff);border:2px solid #e7c45c}.hero-icon{font-size:clamp(4rem,18vw,6rem);line-height:1.15;margin:2px auto 12px;filter:drop-shadow(0 5px 4px #26384a22)}.hero-kicker{font-size:1rem;font-weight:bold;color:#946400;margin-bottom:8px}.hero-title{font-size:clamp(1.8rem,7vw,2.7rem);line-height:1.25;font-weight:900;margin:8px 0 12px;color:#173d63}.hero-question{font-size:clamp(1.25rem,5vw,1.8rem);font-weight:800;line-height:1.5;margin:12px auto;max-width:560px}.hero .question{font-size:1.05rem;line-height:1.8}.celebration{background:linear-gradient(145deg,#fff5d9,#fff 48%,#e3f8ee);border:3px solid #e7c45c}.hero-start{font-size:1.2rem!important;padding:15px 30px!important;margin-top:8px}.card{background:#fff;border:1px solid #c8d6e6;border-radius:18px;padding:clamp(14px,3vw,22px);box-shadow:0 12px 32px #29405b20;margin:12px 0}.tag{font-weight:bold;color:#946400}.question{font-size:1.08rem;line-height:1.8;margin:14px 0}.row{display:flex;flex-direction:column;gap:7px;margin:14px 0}.row label{font-weight:bold;line-height:1.5}.row input{width:100%;min-height:50px;background:#fff;border:2px solid #a9bdd3;border-radius:11px;padding:11px;color:#203047;font-size:1.1rem;text-align:center;direction:ltr;outline:none;caret-color:transparent}.row input:focus{border-color:#d49b16}.row input.correct{border:3px solid #239b62;background:#effaf4}.row input.incorrect{border:3px solid #d64545;background:#fff1f1}.equation{direction:ltr;unicode-bidi:isolate;text-align:center;font-size:1.25rem;font-weight:bold;background:#edf5ff;border:1px solid #b9cde3;border-radius:12px;padding:14px;margin:14px 0}.keypad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;max-width:440px;margin:18px auto;background:#f4f8fc;border:1px solid #c8d6e6;border-radius:14px;padding:9px}.keypad button{min-height:48px;border:1px solid #a9bdd3;border-radius:10px;background:#e5edf6;color:#203047;font-size:1.08rem;font-weight:bold;padding:8px 4px}.keypad button[data-k="x"]{background:#e7f2ff;border-color:#8eb4dc;color:#173d63}.keypad .utility{background:#dce7f1}.keypad .operator{background:#526b89;color:#fff}.keypad .equals{background:var(--mint);color:#10251f}.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}button.action{border:0;border-radius:11px;padding:12px 20px;font-size:1rem;font-weight:bold;background:#f2c14e;color:#172033}button.secondary{background:#526b89;color:#fff}button:disabled{opacity:.55}.feedback{display:none;margin-top:14px;padding:13px;border-radius:12px;line-height:1.8}.good{display:block;background:#e4f6ee;color:#15583f;border:1px solid #75bd9c}.bad{display:block;background:#fff0f0;color:#8b2020;border:1px solid #e2a1a1}.hidden{display:none!important}.note{text-align:center;color:var(--muted);font-size:.9rem}
+</style></head><body><div class="wrap"><main id="app"></main></div>
+<script>
+const pages=[
+ {title:'אתגר – כמה אירועים עבד תומר?',sub:'בונים משוואה המתארת את התשלום של שני המלצרים.',question:'תומר מקבל 570 שקלים בכל אירוע ונדב מקבל 598 שקלים בכל אירוע. נדב עבד 3 אירועים יותר מתומר. יחד הם הרוויחו 15,810 שקלים. כמה אירועים עבד תומר?',rows:[
+  ['מספר האירועים של נדב','x+3',['x+3','3+x']],
+  ['מספר האירועים של תומר','x',['x']],
+  ['התשלום של נדב עבור כל האירועים (₪)','598(x+3)',['598(x+3)','598x+1794']],
+  ['התשלום של תומר עבור כל האירועים (₪)','570x',['570x']],
+  ['המשוואה המתארת את התשלום של שניהם יחד','598(x+3)+570x=15810',['598(x+3)+570x=15810','570x+598(x+3)=15810','15810=598(x+3)+570x','15810=570x+598(x+3)']]
+ ]},
+ {title:'פתרון משוואה בנעלם אחד',sub:'',copied:'598(x+3)+570x=15810',rows:[
+  ['פתיחת סוגריים','598x+1794+570x=15810',['598x+1794+570x=15810','570x+598x+1794=15810']],
+  ['כינוס xים','1168x+1794=15810',['1168x+1794=15810']],
+  ['העברת מספרים','1168x=15810-1794',['1168x=15810-1794','1168x=15810−1794']]
+ ]},
+ {title:'המשך פתרון המשוואה',sub:'',copied:'1168x = 15810 − 1794',rows:[
+  ['חישוב המספרים','1168x=14016',['1168x=14016','1168x = 14016']],
+  ['בידוד x','x=14016:1168',['x=14016:1168','x=14016/1168','x=14016÷1168']],
+  ['תשובה סופית','x=12',['x=12','x=12 אירועים','12','12 אירועים','תומר עבד 12 אירועים']]
+ ]}
+];
+let page=0,active=null,completed=[false,false];const app=document.getElementById('app');
+function render(){const p=pages[page];
+ if(page===0){app.innerHTML=`<section class="card hero"><div class="hero-icon" aria-hidden="true">🔐🎯</div><div class="hero-kicker">אתגר מיוחד · שאלון 371</div><div class="hero-title">אתגר המלצרים</div><div class="hero-question">כמה אירועים עבד תומר?</div><div class="question">תומר מקבל 570 שקלים בכל אירוע ונדב מקבל 598 שקלים בכל אירוע. נדב עבד 3 אירועים יותר מתומר. יחד הם הרוויחו 15,810 שקלים.</div><div class="controls"><button class="action hero-start" id="startChallenge">מתחילים לפתור ←</button></div></section>`;document.getElementById('startChallenge').onclick=()=>{document.getElementById('startChallenge').remove();app.innerHTML='';page=0;renderTask()};return;}renderTask();}
+function renderTask(){const p=pages[page];
+ app.innerHTML=`<section class="card"><div class="tag">${page===0?'בניית המשוואה':'פתרון המשוואה'}</div>${p.question?`<div class="question">${p.question}</div>`:''}${p.copied?`<div class="equation">${p.copied}</div>`:''}<div id="rows">${p.rows.map((r,i)=>`<div class="row"><label for="r${i}">${r[0]}</label><input id="r${i}" type="text" inputmode="none" autocomplete="off" autocorrect="off" spellcheck="false" readonly></div>`).join('')}</div><div class="keypad" id="keypad">${['7','8','9','DEL','AC','4','5','6',')','(','1','2','3','+','−','0','x','÷','×','='].map(k=>`<button type="button" data-k="${k}" class="${['DEL','AC'].includes(k)?'utility':['+','−','×','÷'].includes(k)?'operator':k==='='?'equals':''}">${k}</button>`).join('')}</div><div class="controls"><button class="action" id="check">בדיקת תשובות</button><button class="action secondary hidden" id="next">${page===0?'לפתרון המשוואה ←':page===1?'להמשך הפתרון ←':'סיום האתגר'}</button></div><div class="feedback" id="feedback"></div></section>`;
+ const inputs=p.rows.map((_,i)=>document.getElementById('r'+i));active=inputs[0];let calculated=false;
+ inputs.forEach(el=>el.addEventListener('click',()=>{if(active && active!==el)markRow(active);active=el;calculated=false;el.classList.remove('correct','incorrect');}));
+ document.querySelectorAll('#keypad button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;let v=active.value;if(k==='AC'){v=''}else if(k==='DEL'){v=v.slice(0,-1)}else{v+=k}active.value=v;});
+ document.getElementById('check').onclick=check;
+ document.getElementById('next').onclick=()=>{if(page<2){page++;render()}else{app.innerHTML='<section class="card hero celebration"><div class="hero-icon" aria-hidden="true">🎈🏆🎈</div><div class="hero-title">כל הכבוד!</div><div class="hero-question">השלמת בהצלחה את האתגר!</div><div style="font-size:clamp(2rem,9vw,3.2rem);font-weight:900;color:#168653;margin:18px 0">100/100</div><div class="hero-icon" aria-hidden="true">🏆🎉🏆</div><p class="question" style="text-align:center">תומר עבד 12 אירועים.</p></section>'}};
+}
+function norm(s){return s.toLowerCase().replace(/[\s₪,]/g,'').replace(/[×·]/g,'').replace(/\*/g,'').replace(/−/g,'-').replace(/÷/g,'/');}
+function rowIsCorrect(input){const p=pages[page],i=Number(input.id.slice(1)),v=input.value;return !!v.trim() && p.rows[i][2].map(norm).includes(norm(v));}
+function markRow(input){if(!input || !input.value.trim())return;input.classList.toggle('correct',rowIsCorrect(input));input.classList.toggle('incorrect',!rowIsCorrect(input));}
+function check(){const p=pages[page],vals=p.rows.map((_,i)=>document.getElementById('r'+i).value),fb=document.getElementById('feedback');const inputs=p.rows.map((_,i)=>document.getElementById('r'+i));inputs.forEach(markRow);if(vals.some(v=>!v.trim())){fb.className='feedback bad';fb.textContent='יש להשלים את כל השורות.';return}const ok=vals.every((v,i)=>p.rows[i][2].map(norm).includes(norm(v)));if(ok){completed[page]=true;fb.className='feedback good';fb.textContent=page===0?'מצוין! המשוואה נבנתה נכון. עכשיו נעבור לדף פתרון המשוואה.':page===1?'מצוין! השלמת את העברת המספרים. עכשיו נעבור לדף חדש להמשך החישוב.':'מצוין! כל שלבי הפתרון נכונים. התשובה היא 12 אירועים.';document.getElementById('check').disabled=true;document.getElementById('next').classList.remove('hidden')}else{fb.className='feedback bad';fb.textContent='יש טעות באחת השורות. בדקו ונסו שוב.'}}
+render();
+</script></body></html>
